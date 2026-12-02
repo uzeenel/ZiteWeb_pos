@@ -25,7 +25,9 @@ class _BillingScreenState extends State<BillingScreen> {
 
   Future<void> _fetchPlans() async {
     try {
-      final response = await http.get(Uri.parse('${ApiService.baseUrl}/billing/plans'));
+      final response = await http.get(
+        Uri.parse('${ApiService.baseUrl}/billing/plans'),
+      );
       if (response.statusCode == 200) {
         final plans = jsonDecode(response.body) as List;
         setState(() {
@@ -47,7 +49,10 @@ class _BillingScreenState extends State<BillingScreen> {
   Future<void> _subscribe() async {
     if (_selectedPlanCode == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a plan first'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('Please select a plan first'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -65,14 +70,20 @@ class _BillingScreenState extends State<BillingScreen> {
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open Paystack checkout'), backgroundColor: Colors.red),
+            const SnackBar(
+              content: Text('Could not open Paystack checkout'),
+              backgroundColor: Colors.red,
+            ),
           );
         }
       }
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to start checkout'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('Failed to start checkout'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -117,6 +128,10 @@ class _BillingScreenState extends State<BillingScreen> {
                           ..._plans.map((plan) {
                             final isSelected =
                                 _selectedPlanCode == plan['paystack_plan_code'];
+                            final features = List<String>.from(
+                              plan['features'] ?? [],
+                            );
+
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: InkWell(
@@ -135,38 +150,85 @@ class _BillingScreenState extends State<BillingScreen> {
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Row(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        isSelected
-                                            ? Icons.radio_button_checked
-                                            : Icons.radio_button_unchecked,
-                                        color: isSelected
-                                            ? Colors.blue
-                                            : Colors.grey,
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 2,
+                                            ),
+                                            child: Icon(
+                                              isSelected
+                                                  ? Icons.radio_button_checked
+                                                  : Icons
+                                                        .radio_button_unchecked,
+                                              color: isSelected
+                                                  ? Colors.blue
+                                                  : Colors.grey,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  plan['name'],
+                                                  style: const TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  '₦${(plan['amount'] / 100).toStringAsFixed(0)} /month',
+                                                  style: const TextStyle(
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              plan['name'],
-                                              style: const TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                      if (features.isNotEmpty) ...[
+                                        const SizedBox(height: 12),
+                                        const Divider(height: 1),
+                                        const SizedBox(height: 12),
+                                        ...features.map(
+                                          (f) => Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 6,
+                                              left: 36,
                                             ),
-                                            Text(
-                                              '₦${(plan['amount'] / 100).toStringAsFixed(0)} /month',
-                                              style: const TextStyle(
-                                                color: Colors.grey,
-                                              ),
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                const Icon(
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: Colors.green,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    f,
+                                                    style: const TextStyle(
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ],
                                   ),
                                 ),
